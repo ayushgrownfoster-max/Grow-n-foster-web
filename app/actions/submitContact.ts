@@ -23,6 +23,62 @@ export async function submitContact(
   const budget = ((formData.get("budget") as string) || "").trim();
   const message = ((formData.get("message") as string) || "").trim();
   const preferredContact = ((formData.get("preferredContact") as string) || "Email").trim();
+  const hasRobotCheck = formData.get("hasRobotCheck") === "true";
+  const recaptchaToken = ((formData.get("g-recaptcha-response") as string) || "").trim();
+  const honeypot = ((formData.get("company_fax") as string) || "").trim();
+
+  // Bot / spam protection
+  if (honeypot) {
+    return { success: false, message: "Verification failed. Please try again." };
+  }
+
+  if (hasRobotCheck) {
+    if (!recaptchaToken) {
+      return {
+        success: false,
+        message: "Please tick the \"I'm not a robot\" reCAPTCHA box before submitting.",
+      };
+    }
+
+    const secretKey = process.env.RECAPTCHA_SECRET_KEY;
+    if (!secretKey) {
+      console.error("Missing RECAPTCHA_SECRET_KEY environment variable.");
+      return {
+        success: false,
+        message: "Security verification is temporarily unavailable. Please try again later.",
+      };
+    }
+
+    try {
+      const verifyRes = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          secret: secretKey,
+          response: recaptchaToken,
+        }),
+        cache: "no-store",
+      });
+
+      const verifyData = (await verifyRes.json()) as {
+        success?: boolean;
+        "error-codes"?: string[];
+      };
+
+      if (!verifyData.success) {
+        return {
+          success: false,
+          message: "Google reCAPTCHA verification failed or expired. Please verify again.",
+        };
+      }
+    } catch (recaptchaErr) {
+      console.error("reCAPTCHA siteverify error:", recaptchaErr);
+      return {
+        success: false,
+        message: "Could not verify Google reCAPTCHA. Please try again.",
+      };
+    }
+  }
 
   // Basic validation
   if (!fullName || !email) {
