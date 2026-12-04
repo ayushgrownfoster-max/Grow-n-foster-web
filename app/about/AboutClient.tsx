@@ -75,7 +75,7 @@ const milestones = [
 ];
 
 const impactStats = [
-  { value: "10+", numVal: 6, suffix: "+", isDecimal: false, label: "Years of Relentless Growth", icon: "calendar_month" },
+  { value: "10+", numVal: 10, suffix: "+", isDecimal: false, label: "Years of Relentless Growth", icon: "calendar_month" },
   { value: "200+", numVal: 200, suffix: "+", isDecimal: false, label: "Digital Campaigns Scaled", icon: "campaign" },
   { value: "14.8x", numVal: 14.8, suffix: "x", isDecimal: true, label: "Median Attributed ROAS", icon: "monitoring" },
   { value: "98.4%", numVal: 98.4, suffix: "%", isDecimal: true, label: "SLA Deployment Precision", icon: "verified" },
