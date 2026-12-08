@@ -146,11 +146,11 @@ const faqs = [
 ];
 
 const usaLocations = [
-  { label: "Austin, TX", href: "/locations/usa/austin-tx/" },
-  { label: "Dallas, TX", href: "/usa/dallas-tx/search-engine-marketing/" },
-  //{ label: "Chicago, IL", href: "/locations/usa/chicago-il/" },
-  //{ label: "Boston, MA", href: "/locations/usa/boston-ma/" },
-  //{ label: "Los Angeles, CA", href: "/locations/usa/los-angeles-ca/" },
+  { label: "Austin, TX", href: "/locations/usa/austin-tx" },
+  { label: "Dallas, TX", href: "/usa/dallas-tx/search-engine-marketing" },
+  { label: "Chicago, IL", href: "/usa/chicago-il" },
+  { label: "Boston, MA", href: "/locations/usa/boston-ma" },
+  { label: "Los Angeles, CA", href: "/usa/los-angeles-ca" },
   //{ label: "Miami, FL", href: "/locations/usa/miami-fl/" },
   //{ label: "Washington, DC", href: "/locations/usa/washington-dc/" },
   //{ label: "Detroit, MI", href: "/locations/usa/detroit-mi/" },
