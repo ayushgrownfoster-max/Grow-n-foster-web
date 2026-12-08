@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useActionState, useRef, useEffect } from "react";
-import { submitContact, type ContactFormState } from "@/app/actions/submitContact";
-import RecaptchaWidget from "@/components/RecaptchaWidget";
+import { submitContact } from "@/app/actions/submitContact";
 
 const serviceOptions = [
   "SEO Services",
@@ -85,27 +84,14 @@ const faqs = [
 const initialState = { success: false, message: "" };
 
 export default function ContactPage() {
+  const [formState, formAction, isPending] = useActionState(
+    submitContact,
+    initialState
+  );
+
   const formRef = useRef<HTMLFormElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [recaptchaToken, setRecaptchaToken] = useState("");
-  const [recaptchaResetSignal, setRecaptchaResetSignal] = useState(0);
-  const [robotError, setRobotError] = useState(false);
-
-  const [formState, formAction, isPending] = useActionState(
-    async (prevState: ContactFormState, formDataToSend: FormData) => {
-      const result = await submitContact(prevState, formDataToSend);
-      if (result.success) {
-        setRecaptchaToken("");
-        setRobotError(false);
-        setRecaptchaResetSignal((n) => n + 1);
-      } else if (result.message) {
-        setRecaptchaResetSignal((n) => n + 1);
-      }
-      return result;
-    },
-    initialState
-  );
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -133,13 +119,7 @@ export default function ContactPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    if (!recaptchaToken) {
-      e.preventDefault();
-      setRobotError(true);
-      return;
-    }
-    setRobotError(false);
+  const handleFormSubmit = () => {
     if (formData.fullName && formData.email) {
       setSubmittedData({
         fullName: formData.fullName,
@@ -167,9 +147,6 @@ export default function ContactPage() {
       message: "",
       preferredContact: "Email",
     });
-    setRecaptchaToken("");
-    setRobotError(false);
-    setRecaptchaResetSignal((n) => n + 1);
     setSubmittedData(null);
     formRef.current?.reset();
   };
@@ -473,41 +450,6 @@ export default function ContactPage() {
                           keyboard_arrow_down
                         </span>
                       </div>
-                    </div>
-
-                    {/* Google reCAPTCHA v2 ("I'm not a robot") Verification */}
-                    <input type="hidden" name="hasRobotCheck" value="true" />
-                    <input type="hidden" name="g-recaptcha-response" value={recaptchaToken} />
-                    <input
-                      type="text"
-                      name="company_fax"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      aria-hidden="true"
-                      className="hidden"
-                    />
-                    <div className="pt-1 space-y-1.5">
-                      <div
-                        className={`inline-block rounded-xl p-2 bg-white border transition-all duration-200 ${
-                          robotError
-                            ? "border-red-400 ring-2 ring-red-400/20"
-                            : "border-[#c4ceb7]"
-                        }`}
-                      >
-                        <RecaptchaWidget
-                          onTokenChange={(token) => {
-                            setRecaptchaToken(token);
-                            if (token) setRobotError(false);
-                          }}
-                          resetSignal={recaptchaResetSignal}
-                        />
-                      </div>
-
-                      {robotError && (
-                        <p className="text-xs text-red-700 font-medium pl-1">
-                          Please complete the &ldquo;I&apos;m not a robot&rdquo; Google verification above.
-                        </p>
-                      )}
                     </div>
 
                     {/* Error Banner above Submit button if submission fails */}
